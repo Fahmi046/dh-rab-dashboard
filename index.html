@@ -42,11 +42,11 @@ details.bm{margin:6px 0;font-size:12.5px}details.bm summary{cursor:pointer;color
 <div class="sub">Dashboard ini membaca dan menyimpan data ke file Excel kalkulator (item, bahan, parameter, proyek).</div>
 <div class="card"><div class="cn"><div id="cst" class="inf" style="margin:0"></div><div class="bt"><button class="p" id="bc">📂 Hubungkan Excel</button><button id="bs">💾 Simpan proyek</button><button id="br">🔄 Muat ulang</button><button id="bb">⬇ Cadangan</button></div></div>
 <details class="bm"><summary>Cara pakai</summary><div class="note">1) Taruh file HTML ini sejajar dengan file Excel kalkulator. 2) Buka di Chrome atau Edge, klik Hubungkan Excel dan pilih file Excel (cukup sekali). 3) Perubahan katalog, bahan, dan proyek langsung ditulis ke Excel. Tutup file itu di aplikasi Excel saat menyimpan; buka lagi di Excel untuk melihat hitungan resminya.</div></details><input type="file" id="fi_" accept=".xlsx" hidden></div>
-<div class="card"><div class="g hd"><div><label>Nama klien / proyek</label><input id="kl" value="Herlin Muara Badak"></div><div><label>Tanggal</label><input id="tg" type="date" value="2026-12-20"></div></div></div>
+<div class="card"><div class="g hd"><div><label>Nama klien / proyek</label><input id="kl" value="" placeholder="Masukkan nama klien / proyek"></div><div><label>Tanggal</label><input id="tg" type="date"></div></div></div>
 <div class="g k" id="kpi"></div>
 <div style="height:12px"></div>
 <div class="card"><h2>🧾 ITEM PEKERJAAN</h2><div class="note" style="margin-bottom:8px">Ketik sebagian kata, misalnya “wall panel”, “plafon”, atau “wallboard”.</div><div id="rows"></div>
-<button class="p" id="add">＋ Tambah item</button> <button id="rk">📄 Rekap &amp; ekspor</button></div>
+<button class="p" id="add">＋ Tambah item</button> <button id="rk">📄 Rekap &amp; ekspor</button> <button id="rst">🗑 Reset daftar RAB</button></div>
 <div class="cols"><div class="card"><h2>📊 ANALISIS RAP</h2><div id="rap"></div></div>
 <div class="card"><h2>🏷️ SIMULASI DISKON</h2><div class="chips" id="ch"></div><div id="ds"></div><div class="note" style="margin-top:6px">Item bertanda [Kompetitif] dikunci 0% diskon. Maksimal 5%.</div></div></div>
 <div class="card"><h2>🧰 KEBUTUHAN BAHAN PROYEK</h2><div id="need"></div></div>
@@ -257,9 +257,13 @@ $('fm').addEventListener('click',e=>{const t=e.target;
  else if(t.id=='sv')save();else if(t.id=='cx')$('fm').style.display='none'});
 $('fm').addEventListener('input',hp);
 addEventListener('focus',async()=>{try{if(await fresh()){draw();catUI();stat();toast('Data Excel diperbarui.')}}catch(e){}});
+const todayISO=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+$('rst').onclick=()=>{if(!confirm('Kosongkan semua daftar RAB, nama klien, dan atur ulang tanggal ke hari ini?'))return;rows=[{room:'',it:-1,d:'',e:''}];disc=0;$('kl').value='';$('tg').value=todayISO();draw();toast('Daftar RAB & nama klien direset.')};
 /* ===== MULAI ===== */
 buildDB({...SEED,items:SEED.items});
-rows=[['R. TAMU',63,'100',''],['R. TAMU',61,'8',''],['R. TAMU',54,'2',''],['R. TAMU',69,'3','2']].map(a=>{const i=ix(a[1]);return{room:a[0],it:i,nm:i>=0?IT[i][1]:'',d:a[2],e:a[3]}});
+rows=[{room:'',it:-1,d:'',e:''}];
+$('kl').value='';
+$('tg').value=todayISO();
 draw();stat();catUI();
 (async()=>{try{const h=await kv('get','h');if(h){if(await h.queryPermission({mode:'readwrite'})=='granted')await link(h);else{RE=h;$('bc').textContent='🔗 Sambungkan lagi: '+h.name}}}catch(e){}})();
 
