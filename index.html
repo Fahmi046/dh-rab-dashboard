@@ -267,4 +267,6 @@ $('tg').value=todayISO();
 draw();stat();catUI();
 (async()=>{try{const h=await kv('get','h');if(h){if(await h.queryPermission({mode:'readwrite'})=='granted')await link(h);else{RE=h;$('bc').textContent='🔗 Sambungkan lagi: '+h.name}}}catch(e){}})();
 
-</script></body></html>
+</script>
+<script src="data-baru.js"></script>
+</body></html>
